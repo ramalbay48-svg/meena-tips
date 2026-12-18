@@ -87,6 +87,12 @@ revoke all on public.tip_days from anon, authenticated;
 revoke all on public.match_tips from anon, authenticated;
 revoke all on public.meena_admins from anon, authenticated;
 
+-- PostgREST table privileges are required in addition to RLS policies.
+-- RLS still limits these table operations to the allowlisted admin.
+grant select on public.meena_admins to authenticated;
+grant select, insert, update, delete on public.tip_days to authenticated;
+grant select, insert, update, delete on public.match_tips to authenticated;
+
 -- Customer app calls this RPC. The current password is checked on every request,
 -- so replacing it immediately invalidates the previous password.
 create or replace function public.meena_customer_get_tips(p_password text)
