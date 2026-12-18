@@ -52,7 +52,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
    OutlinedTextField(newPass,{newPass=it},label={Text("New shared password (minimum 6 characters)")},visualTransformation=PasswordVisualTransformation(),singleLine=true,modifier=Modifier.fillMaxWidth())
    Button(onClick={
     if(token.isBlank()){message="Sign in first.";return@Button}
-    busy=true;scope.launch{try{withContext(Dispatchers.IO){post(base,key,token,"/rest/v1/rpc/meena_set_daily_password",JSONObject().put("p_new_password",newPass).toString())};message="Daily customer password updated. Previous password is now invalid.";newPass="";}catch(e:Exception){message="Update failed: ${e.message}"};busy=false}
+    busy=true;scope.launch{try{withContext(Dispatchers.IO){post(SUPABASE_URL,SUPABASE_KEY,token,"/rest/v1/rpc/meena_set_daily_password",JSONObject().put("p_new_password",newPass).toString())};message="Daily customer password updated. Previous password is now invalid.";newPass="";}catch(e:Exception){message="Update failed: ${e.message}"};busy=false}
    },enabled=!busy&&token.isNotBlank(),modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Navy)){Text("UPDATE DAILY PASSWORD",fontWeight=FontWeight.Bold)}
    Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(14.dp)){Text(message,color=Color.White,modifier=Modifier.padding(14.dp))}
    Text("Admin account must be listed in public.meena_admins. Never share your password or service-role key.",color=Color.LightGray,fontSize=11.sp)
