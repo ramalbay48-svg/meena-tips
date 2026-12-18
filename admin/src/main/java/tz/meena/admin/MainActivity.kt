@@ -21,6 +21,9 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
+private const val SUPABASE_URL = "https://hclgguciyhdqaqsvuddp.supabase.co"
+private const val SUPABASE_KEY = "sb_publishable_6WzBBcoIz8YABVp2KlHh8A_vSOOKbJU"
+
 private val Navy=Color(0xFF081426); private val Panel=Color(0xFF13243A); private val Green=Color(0xFF00D68F)
 private fun post(base:String,key:String,token:String,path:String,body:String):String{
  val c=URL(base.trimEnd('/')+path).openConnection() as HttpURLConnection
@@ -32,19 +35,17 @@ private fun post(base:String,key:String,token:String,path:String,body:String):St
 }
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{AdminScreen()}}}
 @Composable fun AdminScreen(){
- var base by remember{mutableStateOf("")};var key by remember{mutableStateOf("")};var email by remember{mutableStateOf("")};var loginPass by remember{mutableStateOf("")};var newPass by remember{mutableStateOf("")}
+ var email by remember{mutableStateOf("")};var loginPass by remember{mutableStateOf("")};var newPass by remember{mutableStateOf("")}
  var token by remember{mutableStateOf("")};var message by remember{mutableStateOf("Sign in with your authorized MEENA TIPS admin account.")};var busy by remember{mutableStateOf(false)}
  val scope= rememberCoroutineScope()
  MaterialTheme(colorScheme=darkColorScheme(primary=Green,background=Navy,surface=Panel)){
   Column(Modifier.fillMaxSize().background(Navy).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
    Text("MEENA TIPS",color=Green,fontSize=27.sp,fontWeight=FontWeight.Black)
    Text("ADMIN CONTROL CENTER",color=Color.LightGray,fontSize=12.sp)
-   OutlinedTextField(base,{base=it},label={Text("Supabase project URL")},singleLine=true,modifier=Modifier.fillMaxWidth())
-   OutlinedTextField(key,{key=it},label={Text("Supabase publishable / anon key")},singleLine=true,modifier=Modifier.fillMaxWidth())
    OutlinedTextField(email,{email=it},label={Text("Admin email")},singleLine=true,modifier=Modifier.fillMaxWidth())
    OutlinedTextField(loginPass,{loginPass=it},label={Text("Admin login password")},visualTransformation=PasswordVisualTransformation(),singleLine=true,modifier=Modifier.fillMaxWidth())
    Button(onClick={
-    busy=true;scope.launch{try{val res=withContext(Dispatchers.IO){post(base,key,"","/auth/v1/token?grant_type=password",JSONObject().put("email",email).put("password",loginPass).toString())};token=JSONObject(res).getString("access_token");message="Signed in. Admin access is checked by Supabase."; }catch(e:Exception){message="Sign in failed: ${e.message}"};busy=false}
+    busy=true;scope.launch{try{val res=withContext(Dispatchers.IO){post(SUPABASE_URL,SUPABASE_KEY,"","/auth/v1/token?grant_type=password",JSONObject().put("email",email).put("password",loginPass).toString())};token=JSONObject(res).getString("access_token");message="Signed in. Admin access is checked by Supabase."; }catch(e:Exception){message="Sign in failed: ${e.message}"};busy=false}
    },enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Navy)){Text("SIGN IN",fontWeight=FontWeight.Bold)}
    HorizontalDivider(color=Color.DarkGray)
    Text("DAILY CUSTOMER PASSWORD",color=Green,fontWeight=FontWeight.Bold)
