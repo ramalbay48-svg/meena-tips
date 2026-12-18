@@ -25,6 +25,9 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
+private const val SUPABASE_URL = "https://hclgguciyhdqaqsvuddp.supabase.co"
+private const val SUPABASE_KEY = "sb_publishable_6WzBBcoIz8YABVp2KlHh8A_vSOOKbJU"
+
 private val Navy = Color(0xFF081426)
 private val Panel = Color(0xFF13243A)
 private val Green = Color(0xFF00D68F)
@@ -43,7 +46,6 @@ class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent { CustomerScreen() }}
 }
 @Composable fun CustomerScreen(){
- var base by remember { mutableStateOf("") }; var key by remember { mutableStateOf("") }
  var password by remember { mutableStateOf("") }; var payload by remember { mutableStateOf<JSONArray?>(null) }
  var message by remember { mutableStateOf("Enter today's access password to view published tips.") }
  var busy by remember { mutableStateOf(false) }; val scope= rememberCoroutineScope()
@@ -52,13 +54,11 @@ class MainActivity:ComponentActivity(){
    Text("MEENA TIPS",color=Green,fontSize=28.sp,fontWeight=FontWeight.Black)
    Text("DAILY FOOTBALL INSIGHTS",color=Color.LightGray,fontSize=12.sp)
    Spacer(Modifier.height(22.dp))
-   OutlinedTextField(base,{base=it},label={Text("Supabase project URL")},singleLine=true,modifier=Modifier.fillMaxWidth())
-   OutlinedTextField(key,{key=it},label={Text("Supabase publishable / anon key")},singleLine=true,modifier=Modifier.fillMaxWidth())
    OutlinedTextField(password,{password=it},label={Text("Today's password")},visualTransformation=PasswordVisualTransformation(),singleLine=true,modifier=Modifier.fillMaxWidth())
    Spacer(Modifier.height(12.dp))
    Button(onClick={
-    if(base.isBlank()||key.isBlank()||password.isBlank()){message="Enter the project URL, publishable key and daily password.";return@Button}
-    busy=true; scope.launch { try { val result=withContext(Dispatchers.IO){request(base,key,"/rest/v1/rpc/meena_customer_get_tips",JSONObject().put("p_password",password).toString())}; payload=JSONArray(result); message="Access granted"; }catch(e:Exception){message="Could not load tips: ${e.message}"}; busy=false }
+    if(password.isBlank()){message="Enter today’s access password.";return@Button}
+    busy=true; scope.launch { try { val result=withContext(Dispatchers.IO){request(SUPABASE_URL,SUPABASE_KEY,"/rest/v1/rpc/meena_customer_get_tips",JSONObject().put("p_password",password).toString())}; payload=JSONArray(result); message="Access granted"; }catch(e:Exception){message="Could not load tips: ${e.message}"}; busy=false }
    },enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Navy)){Text(if(busy)"LOADING..." else "UNLOCK TODAY'S TIPS",fontWeight=FontWeight.Bold)}
    Text(message,color=Color.LightGray,modifier=Modifier.padding(vertical=12.dp))
    payload?.let { days -> LazyColumn(verticalArrangement=Arrangement.spacedBy(12.dp)) {
