@@ -7,6 +7,10 @@ android {
     namespace = "tz.meena.admin"
     compileSdk = 35
     defaultConfig { applicationId = "tz.meena.admin"; minSdk = 23; targetSdk = 35; versionCode = 1; versionName = "1.0.0" }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     buildFeatures { compose = true }
 }
 dependencies {
