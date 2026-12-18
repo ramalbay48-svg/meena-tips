@@ -1,20 +1,23 @@
 # MEENA TIPS
 
-MEENA TIPS is a two-app daily football tips platform.
-
-## Applications
-- **Customer app**: enter the current shared daily access password, view today's tips, previous tips, combined odds and settled results.
-- **Admin app**: securely sign in, change the daily customer password, create/edit/delete tips, publish daily tips and settle results.
+MEENA TIPS is a separate two-app Android project:
+- **Customer app:** enters the current shared daily password and views published tips, history, combined odds and results.
+- **Admin app:** signs in securely, rotates the shared password, creates/edits/deletes match tips, publishes days and settles results.
 
 ## Design
 Midnight navy, emerald green and white.
 
-## Backend
-A separate Supabase project is used for MEENA TIPS. Apply `supabase/schema.sql` in the Supabase SQL Editor. Configure the frontend with:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+## Supabase backend
+To avoid requiring another paid Supabase project, MEENA TIPS will use the existing Supabase project already used by IDEAS APP. Its database objects are isolated with MEENA-specific names and policies; this setup does not modify IDEAS APP tables.
 
-Never put a Supabase service-role key in the app or repository.
+The schema is in `supabase/schema.sql`. It must be reviewed and applied once in the existing Supabase project's SQL Editor. Then create the admin's Supabase Auth account and add its UUID to `public.meena_admins` as described at the end of the SQL file.
 
-## Current status
-Project foundation and database schema are being prepared. APK packaging and live Supabase connection require the project URL and public anon key to be configured as GitHub Actions secrets.
+The customer app retrieves published tips only through a password-checking RPC. The admin can replace the shared password; the previous password stops working immediately.
+
+## Security
+- Never put a Supabase service-role or secret key in either APK or in Git.
+- Android clients use only the project URL and publishable/anon key.
+- Admin operations require a Supabase Auth user UUID allowlisted in `public.meena_admins`.
+
+## Project status
+Repository and initial backend schema are in place. The SQL still needs to be applied in Supabase, then the Android Customer and Admin apps and APK build workflow need to be implemented and tested.
