@@ -133,7 +133,7 @@ fun CustomerScreen() {
                 }
                 Spacer(Modifier.height(12.dp))
                 val days = payload
-                if (days == null || days.length == 0) {
+                if (days == null || days.length() == 0) {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Panel),
                         shape = RoundedCornerShape(16.dp),
